@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERITAS DETECTIVES | Professional OSINT Investigations</title>
+    <meta name="description" content="Truth. Evidence. Clarity. Professional Open Source Intelligence (OSINT) investigations for individuals, businesses, and organisations.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0f172a',    // Deep slate/navy
+                            teal: '#0d9488',    // Professional teal
+                            light: '#f8fafc',   // Steel grey/white
+                            grey: '#64748b'     // Muted text
+                        }
+                    },
+                    animation: {
+                        'data-stream': 'stream 20s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        stream: {
+                            '0%': { backgroundPosition: '0% 0%' },
+                            '100%': { backgroundPosition: '100% 100%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom UI Elements */
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-bg {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Abstract data lines animation */
+        .data-grid {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(13, 148, 136, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(13, 148, 136, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        /* Hide scrollbar for clean UI */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Accordion Customization */
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-teal selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex-shrink-0 flex items-center gap-3 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 rounded bg-brand-navy flex items-center justify-center text-white">
+                        <i class="fa-solid fa-shield-halved text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-heading font-bold text-xl tracking-wider text-brand-navy block leading-none">VERITAS</span>
+                        <span class="text-[10px] uppercase tracking-[0.3em] text-brand-teal font-semibold">Detectives</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#osint" class="text-sm font-medium text-brand-navy hover:text-brand-teal transition">What is OSINT?</a>
+                    <a href="#services" class="text-sm font-medium text-brand-navy hover:text-brand-teal transition">Services</a>
+                    <a href="#process" class="text-sm font-medium text-brand-navy hover:text-brand-teal transition">Process</a>
+                    <a href="#request" class="bg-brand-navy text-white px-6 py-2.5 rounded hover:bg-brand-teal transition shadow-lg text-sm font-medium flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> Request Investigation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: Hero -->
+    <section class="hero-bg min-h-screen flex items-center pt-20 relative">
+        <div class="data-grid animate-data-stream"></div>
+        
+        <!-- Animated UI Elements in Background -->
+        <div class="absolute right-10 top-1/4 w-64 glass-dark p-4 rounded border border-white/10 hidden lg:block opacity-50 animate-pulse-slow">
+            <div class="h-2 w-1/2 bg-brand-teal/50 rounded mb-3"></div>
+            <div class="h-2 w-3/4 bg-white/20 rounded mb-2"></div>
+            <div class="h-2 w-full bg-white/20 rounded mb-2"></div>
+            <div class="h-2 w-5/6 bg-white/20 rounded"></div>
+        </div>
+        <div class="absolute left-10 bottom-1/4 w-48 glass-dark p-4 rounded border border-white/10 hidden lg:block opacity-40 animate-pulse-slow" style="animation-delay: 1s;">
+            <div class="flex items-center gap-3 mb-2">
+                <i class="fa-solid fa-globe text-brand-teal"></i>
+                <div class="h-2 w-20 bg-white/20 rounded"></div>
+            </div>
+            <div class="h-1 w-full bg-white/10 rounded overflow-hidden">
+                <div class="h-full bg-brand-teal w-2/3"></div>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-teal/20 border border-brand-teal/30 text-teal-400 text-xs font-semibold uppercase tracking-wider mb-6">
+                    <span class="w-2 h-2 rounded-full bg-brand-teal animate-pulse"></span>
+                    Intelligence Operations Centre
+                </div>
+                <h1 class="text-5xl md:text-7xl font-heading font-bold text-white leading-tight mb-4">
+                    Truth. <span class="text-brand-teal">Evidence.</span><br>Clarity.
+                </h1>
+                <p class="text-lg md:text-xl text-slate-300 mb-8 max-w-2xl font-light leading-relaxed">
+                    Professional Open Source Intelligence (OSINT) investigations for individuals, businesses, and organisations. We investigate public information so you can make informed decisions.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#request" class="bg-brand-teal text-white px-8 py-4 rounded font-medium hover:bg-teal-500 transition shadow-[0_0_20px_rgba(13,148,136,0.3)] text-center flex justify-center items-center gap-2">
+                        Request Investigation <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="#services" class="glass-dark text-white px-8 py-4 rounded font-medium hover:bg-white/10 transition text-center flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-layer-group"></i> View Services
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: Why Choose Us -->
+    <section class="py-24 bg-white" id="why-us">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold text-brand-navy mb-4">Why Clients Trust Veritas Detectives</h2>
+                <div class="w-16 h-1 bg-brand-teal mx-auto rounded"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="p-8 rounded-xl bg-slate-50 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-white rounded shadow-sm flex items-center justify-center text-brand-teal mb-6 text-xl">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <h3 class="text-xl font-heading font-bold text-brand-navy mb-3">Professional Investigations</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Executed by trained analysts using advanced corporate research methodologies and premium verification tools.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="p-8 rounded-xl bg-slate-50 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-white rounded shadow-sm flex items-center justify-center text-brand-teal mb-6 text-xl">
+                        <i class="fa-solid fa-file-shield"></i>
+                    </div>
+                    <h3 class="text-xl font-heading font-bold text-brand-navy mb-3">Evidence-Based Reports</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Every claim is backed by cited, verifiable public data. No assumptions, only documented facts.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="p-8 rounded-xl bg-slate-50 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-white rounded shadow-sm flex items-center justify-center text-brand-teal mb-6 text-xl">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <h3 class="text-xl font-heading font-bold text-brand-navy mb-3">Confidential Service</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Strict non-disclosure protocols. The subject of the investigation is never alerted to our research.</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="p-8 rounded-xl bg-slate-50 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-white rounded shadow-sm flex items-center justify-center text-brand-teal mb-6 text-xl">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <h3 class="text-xl font-heading font-bold text-brand-navy mb-3">Public Information Only</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">We strictly adhere to legal boundaries, harvesting only openly available digital footprints.</p>
+                </div>
+                <!-- Card 5 -->
+                <div class="p-8 rounded-xl bg-slate-50 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-white rounded shadow-sm flex items-center justify-center text-brand-teal mb-6 text-xl">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="text-xl font-heading font-bold text-brand-navy mb-3">Fast Turnaround</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Rapid deployment of investigative resources to deliver actionable intelligence when you need it most.</p>
+                </div>
+                <!-- Card 6 -->
+                <div class="p-8 rounded-xl bg-slate-50 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 bg-white rounded shadow-sm flex items-center justify-center text-brand-teal mb-6 text-xl">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+                    <h3 class="text-xl font-heading font-bold text-brand-navy mb-3">Clear Recommendations</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">We translate complex data webs into plain-language executive summaries and strategic advice.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: What is OSINT? -->
+    <section class="py-24 bg-brand-navy text-white relative overflow-hidden" id="osint">
+        <div class="absolute top-0 right-0 opacity-10 text-[300px] leading-none pointer-events-none transform translate-x-1/4 -translate-y-1/4">
+            <i class="fa-solid fa-fingerprint"></i>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold mb-6">What Is Open Source Intelligence?</h2>
+                    <p class="text-slate-300 text-lg leading-relaxed mb-6">
+                        Open Source Intelligence (OSINT) is the highly specialized process of collecting, analyzing, and contextualizing information that is legally available from public sources to produce professional intelligence reports.
+                    </p>
+                    <p class="text-slate-300 text-lg leading-relaxed mb-8">
+                        In the digital age, a vast amount of data is publicly accessible. We use advanced corporate methodologies, global databases, and deep-web research to connect the dots, providing you with clarity and undeniable evidence.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-center gap-3 text-slate-200"><i class="fa-solid fa-check text-brand-teal"></i> Global Corporate Records</li>
+                        <li class="flex items-center gap-3 text-slate-200"><i class="fa-solid fa-check text-brand-teal"></i> Deep Web Architecture</li>
+                        <li class="flex items-center gap-3 text-slate-200"><i class="fa-solid fa-check text-brand-teal"></i> Cross-Referenced Verification</li>
+                    </ul>
+                </div>
+                
+                <div class="glass-dark p-10 rounded-2xl border-l-4 border-l-brand-teal shadow-2xl relative">
+                    <div class="absolute -top-5 -left-5 w-10 h-10 bg-brand-teal text-white rounded flex items-center justify-center text-xl shadow-lg">
+                        <i class="fa-solid fa-hand"></i>
+                    </div>
+                    <h3 class="text-2xl font-heading font-bold mb-6 text-white">Our Ethical Boundary</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <i class="fa-solid fa-xmark text-red-400 text-xl mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-white">We DO NOT hack accounts.</h4>
+                                <p class="text-sm text-slate-400">We are not a cyber-attack firm. We do not bypass passwords or security protocols.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <i class="fa-solid fa-xmark text-red-400 text-xl mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-white">We DO NOT access private information.</h4>
+                                <p class="text-sm text-slate-400">We do not intercept private messages, wiretap, or steal protected personal data.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <i class="fa-solid fa-check-double text-brand-teal text-xl mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-white">We ONLY investigate publicly available information.</h4>
+                                <p class="text-sm text-slate-400">Everything we deliver is legally sourced, ethically obtained, and fully admissible.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: Services -->
+    <section class="py-24 bg-slate-50" id="services">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold text-brand-navy mb-4">Premium Intelligence Services</h2>
+                <div class="w-16 h-1 bg-brand-teal mx-auto rounded mb-6"></div>
+                <p class="text-slate-600">Tailored investigations to mitigate risk and uncover the truth.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <!-- Service Generator Macro -->
+                <script>
+                    const services = [
+                        { icon: "fa-shoe-prints", title: "Digital Footprint Report", desc: "Comprehensive mapping of an individual's online presence.", rcv: "Full online history, archived data, associated aliases.", who: "Employers, Legal Teams", time: "3-5 Days" },
+                        { icon: "fa-star-half-stroke", title: "Online Reputation Report", desc: "Assessment of public sentiment and digital standing.", rcv: "Sentiment analysis, negative press flags, exposure risk.", who: "Public Figures, Executives", time: "4-6 Days" },
+                        { icon: "fa-id-card-clip", title: "Identity Verification Report", desc: "Confirmation of an individual's true identity and claims.", rcv: "Cross-referenced public registry data, credential checks.", who: "Investors, Online Daters", time: "2-4 Days" },
+                        { icon: "fa-shield-cat", title: "Scam Verification Report", desc: "Investigation into suspicious platforms, offers, or persons.", rcv: "Domain history, entity registration, fraud indicators.", who: "Consumers, Investors", time: "24-48 Hours" },
+                        { icon: "fa-hashtag", title: "Social Media Intelligence", desc: "Deep dive into active and deleted social network activity.", rcv: "Connection mapping, behavioral analysis, media extraction.", who: "HR, Legal Counsel", time: "3-5 Days" },
+                        { icon: "fa-building-columns", title: "Business Background", desc: "Corporate structure, registration, and history checks.", rcv: "Director links, financial filings (public), legal history.", who: "B2B Partners, Investors", time: "5-7 Days" },
+                        { icon: "fa-chess-knight", title: "Competitor Intelligence", desc: "Strategic profiling of competing business entities.", rcv: "Market positioning data, hiring trends, digital strategy.", who: "Corporations, Agencies", time: "7-10 Days" },
+                        { icon: "fa-copyright", title: "Brand Reputation Report", desc: "Analysis of how a company is perceived across the web.", rcv: "Consumer sentiment, brand hijack monitoring, review analysis.", who: "Brands, PR Firms", time: "5-7 Days" },
+                        { icon: "fa-chart-pie", title: "Market Intelligence", desc: "Macro-level data gathering on specific sectors.", rcv: "Industry trends, regulatory landscape, key players.", who: "Entrepreneurs, Funds", time: "7-14 Days" },
+                        { icon: "fa-magnifying-glass-chart", title: "Due Diligence Report", desc: "Exhaustive OSINT audit prior to major transactions.", rcv: "Complete risk matrix, red flags, verified operational data.", who: "M&A Teams, VCs", time: "10-14 Days" }
+                    ];
+
+                    services.forEach(s => {
+                        document.write(`
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col">
+                            <div class="p-8 flex-grow">
+                                <div class="w-14 h-14 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center text-brand-teal text-2xl mb-6">
+                                    <i class="fa-solid ${s.icon}"></i>
+                                </div>
+                                <h3 class="text-xl font-heading font-bold text-brand-navy mb-3">${s.title}</h3>
+                                <p class="text-slate-600 text-sm mb-6">${s.desc}</p>
+                                
+                                <details class="group">
+                                    <summary class="text-sm font-semibold text-brand-teal cursor-pointer hover:text-teal-700 flex items-center gap-2">
+                                        View Details <i class="fa-solid fa-chevron-down text-xs transition-transform group-open:rotate-180"></i>
+                                    </summary>
+                                    <div class="pt-4 space-y-3 text-sm border-t border-slate-100 mt-4">
+                                        <div><strong class="text-slate-800">What You Receive:</strong> <span class="text-slate-600">${s.rcv}</span></div>
+                                        <div><strong class="text-slate-800">Best For:</strong> <span class="text-slate-600">${s.who}</span></div>
+                                        <div><strong class="text-slate-800">Est. Turnaround:</strong> <span class="text-slate-600">${s.time}</span></div>
+                                    </div>
+                                </details>
+                            </div>
+                            <div class="bg-slate-50 p-4 border-t border-slate-100">
+                                <a href="#request" onclick="document.getElementById('investigation_type').value='${s.title}'" class="block w-full text-center bg-white border border-brand-teal text-brand-teal font-medium py-2 rounded hover:bg-brand-teal hover:text-white transition">
+                                    Request This Investigation
+                                </a>
+                            </div>
+                        </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: Who We Help -->
+    <section class="py-20 bg-white border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl font-heading font-bold text-center text-brand-navy mb-10">Trusted By Forward-Thinking Decision Makers</h2>
+            <div class="flex flex-wrap justify-center gap-4">
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Individuals</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Business Owners</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Companies</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Corporate Organisations</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Law Firms</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Recruitment Agencies</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Schools</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Churches</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">NGOs</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Investors</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Entrepreneurs</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Financial Institutions</span>
+                <span class="px-6 py-3 bg-slate-50 border border-slate-200 rounded-full text-slate-700 text-sm font-medium hover:bg-brand-teal hover:text-white hover:border-brand-teal transition cursor-default">Property Investors</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: Process -->
+    <section class="py-24 bg-brand-navy text-white relative" id="process">
+        <div class="data-grid"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold mb-4">The Investigation Process</h2>
+                <div class="w-16 h-1 bg-brand-teal mx-auto rounded mb-6"></div>
+                <p class="text-slate-400">A systematic, secure, and professional methodology.</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto relative">
+                <!-- Vertical Line -->
+                <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-0.5 h-full bg-slate-800"></div>
+                
+                <!-- Steps Array -->
+                <div class="space-y-12">
+                    <!-- Step 1 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="md:w-5/12 text-right md:pr-8 mb-4 md:mb-0 hidden md:block">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal">Submit Investigation</h3>
+                            <p class="text-slate-400 text-sm mt-2">Complete our secure online brief detailing your requirements and objectives.</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-brand-teal border-4 border-brand-navy flex items-center justify-center text-white font-bold z-10">1</div>
+                        <div class="md:w-5/12 text-left md:pl-8 text-center md:text-left mt-4 md:mt-0">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal md:hidden">Submit Investigation</h3>
+                            <p class="text-slate-400 text-sm mt-2 md:hidden">Complete our secure online brief detailing your requirements and objectives.</p>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="md:w-5/12 text-right md:pr-8 hidden md:block"></div>
+                        <div class="w-12 h-12 rounded-full bg-slate-800 border-4 border-brand-navy flex items-center justify-center text-brand-teal font-bold z-10">2</div>
+                        <div class="md:w-5/12 text-left md:pl-8 text-center md:text-left mt-4 md:mt-0">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal">Case Review</h3>
+                            <p class="text-slate-400 text-sm mt-2">Our analysts review the brief, assess feasibility, and establish research parameters.</p>
+                        </div>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="md:w-5/12 text-right md:pr-8 mb-4 md:mb-0 hidden md:block">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal">Evidence Collection</h3>
+                            <p class="text-slate-400 text-sm mt-2">Deployment of specialized tools to ethically harvest publicly available digital footprints.</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-slate-800 border-4 border-brand-navy flex items-center justify-center text-brand-teal font-bold z-10">3</div>
+                        <div class="md:w-5/12 text-left md:pl-8 text-center md:text-left mt-4 md:mt-0">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal md:hidden">Evidence Collection</h3>
+                            <p class="text-slate-400 text-sm mt-2 md:hidden">Deployment of specialized tools to ethically harvest publicly available digital footprints.</p>
+                        </div>
+                    </div>
+                    <!-- Step 4 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="md:w-5/12 text-right md:pr-8 hidden md:block"></div>
+                        <div class="w-12 h-12 rounded-full bg-slate-800 border-4 border-brand-navy flex items-center justify-center text-brand-teal font-bold z-10">4</div>
+                        <div class="md:w-5/12 text-left md:pl-8 text-center md:text-left mt-4 md:mt-0">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal">Analysis</h3>
+                            <p class="text-slate-400 text-sm mt-2">Connecting data points, verifying sources, and building a factual timeline of events.</p>
+                        </div>
+                    </div>
+                    <!-- Step 5 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="md:w-5/12 text-right md:pr-8 mb-4 md:mb-0 hidden md:block">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal">Professional Report</h3>
+                            <p class="text-slate-400 text-sm mt-2">Drafting a clear, comprehensive, and legally sound intelligence dossier.</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-slate-800 border-4 border-brand-navy flex items-center justify-center text-brand-teal font-bold z-10">5</div>
+                        <div class="md:w-5/12 text-left md:pl-8 text-center md:text-left mt-4 md:mt-0">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal md:hidden">Professional Report</h3>
+                            <p class="text-slate-400 text-sm mt-2 md:hidden">Drafting a clear, comprehensive, and legally sound intelligence dossier.</p>
+                        </div>
+                    </div>
+                    <!-- Step 6 -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="md:w-5/12 text-right md:pr-8 hidden md:block"></div>
+                        <div class="w-12 h-12 rounded-full bg-brand-teal border-4 border-brand-navy flex items-center justify-center text-white font-bold z-10">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="md:w-5/12 text-left md:pl-8 text-center md:text-left mt-4 md:mt-0">
+                            <h3 class="text-xl font-heading font-bold text-brand-teal">Delivery</h3>
+                            <p class="text-slate-400 text-sm mt-2">Secure transmission of the final report, accompanied by strategic recommendations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: Sample Report -->
+    <section class="py-24 bg-slate-100 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="lg:w-1/2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold uppercase tracking-wider mb-6">
+                        <i class="fa-solid fa-file-pdf text-red-500"></i> Deliverables
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold text-brand-navy mb-6">Uncompromising Clarity in Every Report.</h2>
+                    <p class="text-slate-600 text-lg mb-8 leading-relaxed">
+                        Data is useless without context. Our final delivery is not a raw data dump, but a meticulously structured corporate intelligence dossier.
+                    </p>
+                    <ul class="space-y-5">
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 bg-white shadow rounded-full w-6 h-6 flex items-center justify-center text-brand-teal text-xs shrink-0"><i class="fa-solid fa-chevron-right"></i></div>
+                            <div>
+                                <h4 class="font-bold text-brand-navy">Executive Summary</h4>
+                                <p class="text-sm text-slate-500">A high-level overview for immediate decision-making.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 bg-white shadow rounded-full w-6 h-6 flex items-center justify-center text-brand-teal text-xs shrink-0"><i class="fa-solid fa-chevron-right"></i></div>
+                            <div>
+                                <h4 class="font-bold text-brand-navy">Verified Findings & Evidence</h4>
+                                <p class="text-sm text-slate-500">Detailed analysis backed by screenshots, URLs, and registry extracts.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 bg-white shadow rounded-full w-6 h-6 flex items-center justify-center text-brand-teal text-xs shrink-0"><i class="fa-solid fa-chevron-right"></i></div>
+                            <div>
+                                <h4 class="font-bold text-brand-navy">Risk Assessment & Recommendations</h4>
+                                <p class="text-sm text-slate-500">Professional guidance on potential exposure and next steps.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Dashboard / Report Mockup -->
+                <div class="lg:w-1/2 w-full">
+                    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden transform rotate-2 hover:rotate-0 transition duration-500">
+                        <!-- Top Bar -->
+                        <div class="bg-brand-navy px-4 py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-white/50 text-xs">
+                                <i class="fa-solid fa-lock"></i> SECURE REPORT VIEWER
+                            </div>
+                            <div class="flex gap-1.5">
+                                <div class="w-3 h-3 rounded-full bg-slate-600"></div>
+                                <div class="w-3 h-3 rounded-full bg-slate-600"></div>
+                                <div class="w-3 h-3 rounded-full bg-brand-teal"></div>
+                            </div>
+                        </div>
+                        <!-- Content -->
+                        <div class="p-8">
+                            <div class="border-b border-slate-100 pb-6 mb-6">
+                                <h3 class="text-2xl font-heading font-bold text-brand-navy">CONFIDENTIAL DOSSIER</h3>
+                                <p class="text-xs text-slate-400 mt-1">CASE REF: VD-2026-8894 | OPEN SOURCE INTELLIGENCE</p>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="h-4 bg-slate-100 rounded w-1/4"></div>
+                                <div class="h-2 bg-slate-100 rounded w-full"></div>
+                                <div class="h-2 bg-slate-100 rounded w-5/6"></div>
+                                <div class="h-2 bg-slate-100 rounded w-full"></div>
+                            </div>
+
+                            <div class="mt-8 grid grid-cols-2 gap-4">
+                                <div class="border border-slate-100 rounded p-4 bg-slate-50">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <div class="w-1/2 h-3 bg-brand-teal/20 rounded"></div>
+                                        <i class="fa-solid fa-chart-line text-brand-teal text-sm"></i>
+                                    </div>
+                                    <div class="w-full h-16 bg-white border border-slate-100 rounded mt-2 flex items-end px-2 gap-1 pb-1">
+                                        <div class="w-1/4 h-1/2 bg-slate-200 rounded-t"></div>
+                                        <div class="w-1/4 h-3/4 bg-slate-200 rounded-t"></div>
+                                        <div class="w-1/4 h-1/4 bg-slate-200 rounded-t"></div>
+                                        <div class="w-1/4 h-full bg-brand-teal rounded-t"></div>
+                                    </div>
+                                </div>
+                                <div class="border border-slate-100 rounded p-4 bg-slate-50">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <div class="w-1/2 h-3 bg-red-100 rounded"></div>
+                                        <i class="fa-solid fa-triangle-exclamation text-red-400 text-sm"></i>
+                                    </div>
+                                    <div class="space-y-2 mt-4">
+                                        <div class="w-full h-2 bg-white rounded"></div>
+                                        <div class="w-5/6 h-2 bg-white rounded"></div>
+                                        <div class="w-4/6 h-2 bg-white rounded"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: FAQ -->
+    <section class="py-24 bg-white" id="faq">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold text-brand-navy mb-4">Frequently Asked Questions</h2>
+                <div class="w-16 h-1 bg-brand-teal mx-auto rounded"></div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- FAQ Item -->
+                <details class="group border border-slate-200 rounded-lg bg-slate-50 [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer font-heading font-semibold text-brand-navy">
+                        What is OSINT?
+                        <span class="transition group-open:rotate-180">
+                            <i class="fa-solid fa-chevron-down text-brand-teal"></i>
+                        </span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-600 text-sm leading-relaxed border-t border-slate-200 pt-4">
+                        Open Source Intelligence (OSINT) refers to the collection, evaluation, and analysis of publicly available information to answer a specific intelligence question. This includes data from the open web, deep web, public government records, social media, and commercial databases.
+                    </div>
+                </details>
+
+                <details class="group border border-slate-200 rounded-lg bg-slate-50 [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer font-heading font-semibold text-brand-navy">
+                        Is this legal?
+                        <span class="transition group-open:rotate-180">
+                            <i class="fa-solid fa-chevron-down text-brand-teal"></i>
+                        </span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-600 text-sm leading-relaxed border-t border-slate-200 pt-4">
+                        Absolutely. We operate strictly within legal boundaries. We do not hack, we do not use social engineering to trick individuals into revealing passwords, and we do not access private networks. Every piece of intelligence we gather is legally available to the public if you know where and how to look.
+                    </div>
+                </details>
+
+                <details class="group border border-slate-200 rounded-lg bg-slate-50 [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer font-heading font-semibold text-brand-navy">
+                        How long does an investigation take?
+                        <span class="transition group-open:rotate-180">
+                            <i class="fa-solid fa-chevron-down text-brand-teal"></i>
+                        </span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-600 text-sm leading-relaxed border-t border-slate-200 pt-4">
+                        Turnaround times depend on the complexity of the request. Standard identity verifications may take 48 hours, while comprehensive due diligence or corporate intelligence reports can take up to 14 days. We offer expedited services for urgent matters upon request.
+                    </div>
+                </details>
+
+                <details class="group border border-slate-200 rounded-lg bg-slate-50 [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer font-heading font-semibold text-brand-navy">
+                        Is my information confidential?
+                        <span class="transition group-open:rotate-180">
+                            <i class="fa-solid fa-chevron-down text-brand-teal"></i>
+                        </span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-600 text-sm leading-relaxed border-t border-slate-200 pt-4">
+                        Yes. Discretion is the cornerstone of our agency. Your identity as the client is strictly protected, and our investigative methods are entirely passive—meaning the subject of the investigation will never be alerted to our activities.
+                    </div>
+                </details>
+
+                <details class="group border border-slate-200 rounded-lg bg-slate-50 [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between p-6 cursor-pointer font-heading font-semibold text-brand-navy">
+                        What sources do you use?
+                        <span class="transition group-open:rotate-180">
+                            <i class="fa-solid fa-chevron-down text-brand-teal"></i>
+                        </span>
+                    </summary>
+                    <div class="px-6 pb-6 text-slate-600 text-sm leading-relaxed border-t border-slate-200 pt-4">
+                        We utilize global corporate registries, historical domain data, archived web pages, geospatial data, social media architecture, government gazettes, court records, media archives, and specialized OSINT software that aggregates public data across the surface and deep web.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 9: Testimonials -->
+    <section class="py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100">
+                    <div class="text-brand-teal mb-4 text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-600 text-sm italic mb-6">"Before merging with a tech startup, we hired Veritas for a Due Diligence Report. They uncovered historical legal disputes hidden deeply offline that saved us millions in liability."</p>
+                    <div class="font-heading font-bold text-brand-navy text-sm">Corporate Legal Counsel</div>
+                    <div class="text-xs text-slate-400">Financial Sector</div>
+                </div>
+                <!-- Testimonial 2 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100">
+                    <div class="text-brand-teal mb-4 text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-600 text-sm italic mb-6">"I needed to verify an overseas supplier who required a large upfront deposit. The Scam Verification Report provided irrefutable proof within 48 hours that the entity was a shell company."</p>
+                    <div class="font-heading font-bold text-brand-navy text-sm">E-commerce Entrepreneur</div>
+                    <div class="text-xs text-slate-400">Retail Import</div>
+                </div>
+                <!-- Testimonial 3 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100">
+                    <div class="text-brand-teal mb-4 text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-600 text-sm italic mb-6">"Fast, highly professional, and strictly confidential. The dossier delivered was impeccably formatted and cited every single piece of evidence. Highly recommended."</p>
+                    <div class="font-heading font-bold text-brand-navy text-sm">Private Investor</div>
+                    <div class="text-xs text-slate-400">Venture Capital</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 10: Request Form -->
+    <section class="py-24 bg-brand-navy relative" id="request">
+        <div class="data-grid"></div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="glass-dark p-8 md:p-12 rounded-2xl shadow-2xl border border-brand-teal/30">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold text-white mb-4">Request An Investigation</h2>
+                    <p class="text-slate-400">Submit your brief securely. Our analysts will review your request immediately.</p>
+                </div>
+
+                <form id="investigationForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Name -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Full Name *</label>
+                            <input type="text" id="fullName" required class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition placeholder-slate-500" placeholder="John Doe">
+                        </div>
+                        <!-- Email -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Email Address *</label>
+                            <input type="email" id="email" required class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition placeholder-slate-500" placeholder="john@example.com">
+                        </div>
+                        <!-- Phone -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Phone Number *</label>
+                            <input type="tel" id="phone" required class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition placeholder-slate-500" placeholder="+1 234 567 8900">
+                        </div>
+                        <!-- Country -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Country *</label>
+                            <input type="text" id="country" required class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition placeholder-slate-500" placeholder="e.g. United Kingdom">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Organisation -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Organisation (Optional)</label>
+                            <input type="text" id="organisation" class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition placeholder-slate-500" placeholder="Company Name">
+                        </div>
+                        <!-- Investigation Type -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Investigation Type *</label>
+                            <select id="investigation_type" required class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition appearance-none">
+                                <option value="" disabled selected>Select an investigation type...</option>
+                                <option value="Digital Footprint Report">Digital Footprint Report</option>
+                                <option value="Scam Verification Report">Scam Verification Report</option>
+                                <option value="Identity Verification Report">Identity Verification Report</option>
+                                <option value="Business Background Investigation">Business Background Investigation</option>
+                                <option value="Competitor Intelligence Report">Competitor Intelligence Report</option>
+                                <option value="Market Intelligence Report">Market Intelligence Report</option>
+                                <option value="Brand Reputation Report">Brand Reputation Report</option>
+                                <option value="Due Diligence Report">Due Diligence Report</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Case Title -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Case Title *</label>
+                        <input type="text" id="caseTitle" required class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition placeholder-slate-500" placeholder="Brief title for this request">
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Describe Your Investigation *</label>
+                        <textarea id="description" required rows="5" class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition placeholder-slate-500" placeholder="Please provide background details, objectives, and any starting information (names, URLs, companies, etc.)."></textarea>
+                    </div>
+
+                    <!-- Additional Options -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Priority *</label>
+                            <select id="priority" required class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition appearance-none">
+                                <option value="Standard">Standard</option>
+                                <option value="Urgent">Urgent (Expedited)</option>
+                                <option value="Very Urgent">Very Urgent (Immediate Action)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Preferred Contact Method *</label>
+                            <select id="contactMethod" required class="w-full bg-slate-800/50 border border-slate-600 text-white rounded p-3 focus:outline-none focus:border-brand-teal transition appearance-none">
+                                <option value="Email">Email</option>
+                                <option value="WhatsApp">WhatsApp</option>
+                                <option value="Phone">Phone</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Optional File Upload (UI representation) -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Upload Supporting Documents (Optional)</label>
+                        <div class="w-full bg-slate-800/50 border border-dashed border-slate-600 rounded p-6 text-center text-slate-400 hover:border-brand-teal hover:text-brand-teal cursor-pointer transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl mb-2"></i>
+                            <p class="text-sm">Click to upload files or drag and drop (Max 10MB)</p>
+                            <p class="text-xs mt-1">Note: Documents will be requested via secure channel upon review.</p>
+                        </div>
+                    </div>
+
+                    <!-- Consent -->
+                    <div class="flex items-start gap-3 mt-4">
+                        <input type="checkbox" id="consent" required class="mt-1 w-4 h-4 rounded border-slate-600 text-brand-teal focus:ring-brand-teal bg-slate-800">
+                        <label for="consent" class="text-sm text-slate-300">
+                            I understand that Veritas Detectives only uses publicly available information obtained through lawful Open Source Intelligence (OSINT) techniques. I confirm I am not requesting hacking, surveillance, or illegal access to private data.
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-brand-teal hover:bg-teal-500 text-white font-heading font-bold text-lg py-4 rounded shadow-[0_0_15px_rgba(13,148,136,0.4)] transition mt-8 flex justify-center items-center gap-3">
+                        <i class="fa-solid fa-paper-plane"></i> REQUEST MY INVESTIGATION
+                    </button>
+                    
+                    <p class="text-center text-xs text-slate-500 mt-4">
+                        Submitting this form will securely route your details to our WhatsApp Operations Center and generate an email to <a href="mailto:undercoveragent.hire@gmail.com" class="text-brand-teal hover:underline">undercoveragent.hire@gmail.com</a>.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#0a0f1d] text-slate-400 py-16 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-8 h-8 rounded bg-brand-teal flex items-center justify-center text-white text-sm">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <span class="font-heading font-bold text-lg tracking-wider text-white block leading-none">VERITAS</span>
+                            <span class="text-[9px] uppercase tracking-[0.3em] text-brand-teal font-semibold">Detectives</span>
+                        </div>
+                    </div>
+                    <p class="text-sm mb-6 max-w-sm">
+                        Truth. Evidence. Clarity. <br>
+                        Helping individuals, businesses and organisations make informed decisions through professional OSINT investigations.
+                    </p>
+                    <div class="flex items-center gap-3 text-brand-teal">
+                        <i class="fa-regular fa-envelope"></i>
+                        <a href="mailto:undercoveragent.hire@gmail.com" class="text-sm hover:text-white transition">undercoveragent.hire@gmail.com</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-heading font-bold mb-6">Quick Links</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#why-us" class="hover:text-brand-teal transition">About Us</a></li>
+                        <li><a href="#services" class="hover:text-brand-teal transition">Services</a></li>
+                        <li><a href="#process" class="hover:text-brand-teal transition">Our Process</a></li>
+                        <li><a href="#faq" class="hover:text-brand-teal transition">FAQ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-heading font-bold mb-6">Legal</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#" class="hover:text-brand-teal transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition">Data Protection</a></li>
+                        <li><a href="#" class="hover:text-brand-teal transition">Ethics Statement</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-xs text-slate-500 max-w-3xl border-l-2 border-brand-teal pl-4">
+                    <strong>Disclaimer:</strong> Veritas Detectives conducts investigations using only publicly available information obtained through lawful Open Source Intelligence (OSINT) techniques. We do not hack, bypass security, access private accounts, or obtain confidential information unlawfully.
+                </div>
+                <div class="text-xs text-slate-500 shrink-0">
+                    &copy; 2026 Veritas Detectives. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Form Logic Script -->
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-md');
+                nav.classList.replace('glass', 'bg-white/95');
+                nav.classList.add('backdrop-blur-md');
+            } else {
+                nav.classList.remove('shadow-md');
+                nav.classList.replace('bg-white/95', 'glass');
+                nav.classList.remove('backdrop-blur-md');
+            }
+        });
+
+        // Form submission logic (WhatsApp + Email Fallback)
+        document.getElementById('investigationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Replace this with your actual WhatsApp Number (Format: CountryCode + Number without + or 00)
+            // Example: 1234567890
+            const WHATSAPP_NUMBER = "1234567890"; // <-- REPLACE THIS VARIABLE
+            const TARGET_EMAIL = "undercoveragent.hire@gmail.com";
+
+            // Gather Data
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const country = document.getElementById('country').value;
+            const org = document.getElementById('organisation').value || "N/A";
+            const type = document.getElementById('investigation_type').value;
+            const title = document.getElementById('caseTitle').value;
+            const desc = document.getElementById('description').value;
+            const priority = document.getElementById('priority').value;
+            const contact = document.getElementById('contactMethod').value;
+
+            // Format WhatsApp Message
+            let waMessage = `*New Investigation Request*%0A`;
+            waMessage += `━━━━━━━━━━━━━━━━━━━━%0A`;
+            waMessage += `*Client Name:* ${name}%0A`;
+            waMessage += `*Email:* ${email}%0A`;
+            waMessage += `*Phone:* ${phone}%0A`;
+            waMessage += `*Country:* ${country}%0A`;
+            waMessage += `*Organisation:* ${org}%0A`;
+            waMessage += `━━━━━━━━━━━━━━━━━━━━%0A`;
+            waMessage += `*Investigation:* ${type}%0A`;
+            waMessage += `*Priority:* ${priority}%0A`;
+            waMessage += `*Pref. Contact:* ${contact}%0A`;
+            waMessage += `*Case:* ${title}%0A`;
+            waMessage += `*Description:* ${desc}`;
+
+            // Create WhatsApp Link
+            const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMessage}`;
+
+            // Format Email Fallback (mailto string)
+            const mailSubject = encodeURIComponent(`New Investigation Request: ${title}`);
+            const mailBody = encodeURIComponent(
+                `New Investigation Request\n\n` +
+                `Client Name: ${name}\n` +
+                `Email: ${email}\n` +
+                `Phone: ${phone}\n` +
+                `Country: ${country}\n` +
+                `Organisation: ${org}\n\n` +
+                `Investigation: ${type}\n` +
+                `Priority: ${priority}\n` +
+                `Preferred Contact: ${contact}\n` +
+                `Case: ${title}\n\n` +
+                `Description:\n${desc}`
+            );
+            const mailToUrl = `mailto:${TARGET_EMAIL}?subject=${mailSubject}&body=${mailBody}`;
+
+            // Execute: Open WhatsApp in a new tab, then trigger the Mailto protocol in the current window
+            window.open(waUrl, '_blank');
+            window.location.href = mailToUrl;
+            
+            // Optional: Reset form
+            // this.reset();
+        });
+    </script>
+
+</body>
+</html>
